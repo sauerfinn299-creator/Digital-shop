@@ -1,0 +1,262 @@
+<!--
+index.html
+Digital Products Shop (single-file starter)
+How to edit: open this file in a text editor (VSCode, Notepad++, TextEdit) and change the PRODUCTS array in the <script> at the bottom.
+Place your product files in a folder called /downloads or use external buy links (Gumroad, Sellfy, PayPal, Bank transfer instructions).
+
+Instructions (short):
+- Save this file as index.html
+- Edit site title, colors and products in the JS section near the bottom
+- To preview: open index.html in your browser (double-click) or use a simple local server
+- To publish: push to GitHub and enable GitHub Pages, or drag the project folder to Netlify (app.netlify.com/drop)
+
+NOTE: This is a simple, self-contained starter. It is not a full e-commerce backend. For paid delivery use Gumroad/Sellfy/PayPal + send the download via their delivery features.
+-->
+
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dein Digital Shop • Meine Produkte</title>
+  <meta name="description" content="Verkauf digitale Produkte – Notizen, Planer, Presets. Einfach anpassbarer One-Page-Shop." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f7f7fb;
+      --card:#ffffff;
+      --accent:#6b5cff;
+      --muted:#6b7280;
+      --radius:12px;
+      --max-width:1100px;
+      --shadow: 0 6px 18px rgba(20,20,40,0.06);
+      --accent-contrast:#ffffff;
+      --ff: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{font-family:var(--ff);margin:0;background:linear-gradient(180deg,var(--bg),#fff);color:#111}
+    .wrap{max-width:var(--max-width);margin:36px auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#8e7bff);display:flex;align-items:center;justify-content:center;color:var(--accent-contrast);font-weight:700;font-size:18px}
+    h1{margin:0;font-size:20px}
+    .tag{color:var(--muted);font-size:13px}
+
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:24px;margin-top:22px;align-items:center}
+    .hero-card{background:var(--card);box-shadow:var(--shadow);padding:20px;border-radius:var(--radius)}
+    .hero h2{margin:0 0 8px 0;font-size:22px}
+    .cta{display:flex;gap:10px;margin-top:14px}
+    .btn{background:var(--accent);color:var(--accent-contrast);padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:600}
+    .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(90,80,255,0.12)}
+
+    .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:26px}
+    .card{background:var(--card);border-radius:14px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .thumb{height:170px;border-radius:10px;overflow:hidden;background:#eee;display:flex;align-items:center;justify-content:center}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .meta{padding:12px 4px 0 4px;flex:1;display:flex;flex-direction:column}
+    .title{font-weight:600;margin-bottom:6px}
+    .desc{color:var(--muted);font-size:13px;margin-bottom:8px}
+    .price-row{display:flex;align-items:center;justify-content:space-between}
+    .price{font-weight:700}
+    .small{font-size:13px;color:var(--muted)}
+
+    footer{margin-top:36px;padding:18px 8px;color:var(--muted);font-size:13px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+    /* product modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,10,20,0.45);padding:20px}
+    .modal.show{display:flex}
+    .modal-card{background:var(--card);max-width:900px;width:100%;border-radius:12px;padding:20px;box-shadow:0 20px 40px rgba(10,10,30,0.25)}
+    .modal-head{display:flex;gap:12px;align-items:center}
+    .modal-thumb{width:140px;height:100px;border-radius:8px;overflow:hidden;background:#f3f3f3}
+    .modal-body{margin-top:12px}
+    .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tag-pill{background:#f3f4f6;padding:6px 8px;border-radius:999px;font-size:12px;color:#374151}
+
+    /* responsive */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .modal-thumb{display:none}
+    }
+
+    /* admin hint */
+    .admin-note{background:linear-gradient(90deg,#fff8e6,#f6fbff);padding:8px;border-radius:8px;color:#444;font-size:13px;margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">DS</div>
+        <div>
+          <h1>Dein Digital-Shop</h1>
+          <div class="tag">Notizen • Planer • Presets • Templates</div>
+        </div>
+      </div>
+      <div class="nav">
+        <a class="small" href="#products">Produkte</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card">
+        <h2>Verkaufe digitale Produkte — schnell & einfach</h2>
+        <p class="tag">Erstelle PDFs, iPad-Notiz-Templates, Lightroom-Presets oder Canva-Vorlagen und verkaufe sie als Download.</p>
+        <div class="admin-note">Tipp: Öffne die Produktliste unten im JavaScript-Block, um Titel, Preis & Links anzupassen.</div>
+
+        <div class="cta">
+          <a class="btn" href="#products">Produkte ansehen</a>
+          <a class="btn ghost" id="adminOpen" href="#">Wie verkaufen?</a>
+        </div>
+
+        <div style="margin-top:16px;font-size:13px;color:var(--muted)">
+          Zahlungsoptionen: Gumroad, PayPal (Elternkonto), Überweisung. Bei Minderjährigen: Einverständnis der Eltern.
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <strong>Erste Schritte</strong>
+        <ol style="padding-left:16px;margin-top:8px">
+          <li>Produkte erstellen (PDF, ZIP)</li>
+          <li>Mockups & Vorschau-Bilder</li>
+          <li>Shop veröffentlichen (GitHub Pages / Netlify)</li>
+        </ol>
+        <div style="margin-top:8px;font-size:13px;color:var(--muted)">Verkaufstools empfohlen: <strong>Gumroad</strong> (einfache Lieferung), <strong>Etsy</strong> (Marktplatz) oder Direktverkauf per Überweisung + Drive-Link.</div>
+      </div>
+    </section>
+
+    <section id="products" style="margin-top:18px">
+      <h3>Produkte</h3>
+      <div class="products" id="productGrid">
+        <!-- products injected here -->
+      </div>
+    </section>
+
+    <footer>
+      <div class="grid-2">
+        <div>
+          <strong>Kontakt</strong>
+          <div style="margin-top:8px">E-Mail: deine-email@beispiel.de (ersetzbar)</div>
+        </div>
+        <div>
+          <strong>Hinweis</strong>
+          <div style="margin-top:8px">Digitale Ware ist üblicherweise vom Widerruf ausgeschlossen. Bei Minderjährigen empfehle ich Eltern als Shop-Inhaber.</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- product modal -->
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-thumb" id="modalThumb"></div>
+        <div>
+          <h3 id="modalTitle">Produkt</h3>
+          <div class="small" id="modalPrice">Preis</div>
+        </div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;align-items:center">
+        <a id="modalBuy" class="btn" href="#" target="_blank">Kaufen / Link</a>
+        <a id="modalDemo" class="btn ghost" href="#" target="_blank">Vorschau (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ====== EDIT HERE: product list ======
+       Each product: {id, title, price, short, long, thumb, buyLink, fileLink, tags}
+       - buyLink: optional (Gumroad / external shop)
+       - fileLink: optional (preview or direct file – careful with public hosting)
+       - thumb: path to image file (assets/thumb1.jpg) or external URL
+       To add a new product: copy an object and update values.
+    */
+
+    const PRODUCTS = [
+      {
+        id: 'abitur-mathe-q2',
+        title: 'Abitur-Mathe: Analysis & Vektoren – 40 Seiten',
+        price: '8,99 €',
+        short: 'Konzise Zusammenfassung + Übungsaufgaben mit Lösungen (Q2).',
+        long: '<p>40 Seiten Übersicht, Formelsammlung, 20 Übungsaufgaben mit ausführlichen Lösungen. Perfekt für die Klausurvorbereitung.</p><ul><li>PDF (A4)</li><li>Download: ZIP mit Aufgaben & Lösungen</li></ul>',
+        thumb: 'https://images.unsplash.com/photo-1584697964154-1f02f648b9b4?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=aaa',
+        buyLink: '#',
+        fileLink: '#',
+        tags:['Abitur','Mathe','Zusammenfassung']
+      },
+      {
+        id: 'goodnotes-planner-2026',
+        title: 'Digitaler Wochenplaner (GoodNotes) – 2026',
+        price: '5,50 €',
+        short: 'Schöne, funktionale Planner-Template für GoodNotes (A5/A4).',
+        long: '<p>Mehrseitiges GoodNotes-Template mit Hüllen, Sticker-Seiten und Index. Einfach als PDF importieren.</p>',
+        thumb: 'https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=bbb',
+        buyLink: '#',
+        fileLink: '#',
+        tags:['Planner','GoodNotes','PDF']
+      },
+      {
+        id: 'canva-post-pack',
+        title: 'Canva Social Pack – 30 Postvorlagen',
+        price: '9,99 €',
+        short: 'Fertige Canva-Templates für Instagram + Story (30 Designs).',
+        long: '<p>Du bekommst einen Link zur Canva-Vorlage. Anpassbar, kommerziell nutzbar.</p>',
+        thumb: 'https://images.unsplash.com/photo-1496318447583-f524534e9ce1?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=ccc',
+        buyLink: '#',
+        fileLink: '#',
+        tags:['Canva','Social','Vorlage']
+      }
+    ];
+
+    /* render products */
+    const grid = document.getElementById('productGrid');
+    PRODUCTS.forEach(p=>{
+      const el = document.createElement('div'); el.className='card';
+      el.innerHTML = `
+        <div class="thumb"><img src="${p.thumb}" alt="${p.title}"></div>
+        <div class="meta">
+          <div class="title">${p.title}</div>
+          <div class="desc">${p.short}</div>
+          <div class="price-row">
+            <div>
+              <div class="price">${p.price}</div>
+              <div class="small">Digitaler Download</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+              <a class="btn" href="#" data-id="${p.id}" onclick="openModal('${p.id}')">Details</a>
+              <a class="small" href="${p.buyLink || '#'}" target="_blank">Kaufen</a>
+            </div>
+          </div>
+        </div>
+      `;
+      grid.appendChild(el);
+    });
+
+    /* modal logic */
+    const modal = document.getElementById('modal');
+    function openModal(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(!p) return;
+      document.getElementById('modalTitle').innerText = p.title;
+      document.getElementById('modalPrice').innerText = p.price;
+      document.getElementById('modalBody').innerHTML = p.long || p.short;
+      const thumb = document.getElementById('modalThumb');
+      thumb.innerHTML = `<img src="${p.thumb}" style="width:100%;height:100%;object-fit:cover">`;
+      const buy = document.getElementById('modalBuy');
+      buy.href = p.buyLink || '#';
+      buy.innerText = p.buyLink && p.buyLink !== '#' ? 'Zum Kauf' : 'Kauf-Link hinzufügen';
+      const demo = document.getElementById('modalDemo');
+      demo.href = p.fileLink || '#';
+      demo.innerText = p.fileLink && p.fileLink !== '#' ? 'Vorschau öffnen' : 'Vorschau hinzufügen';
+      modal.classList.add('show');
+    }
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) modal.classList.remove('show'); });
+
+    /* admin quick help */
+    document.getElementById('adminOpen').addEventListener('click', (e)=>{ e.preventDefault(); alert('Bearbeite die Produkte in der Datei: index.html -> PRODUCTS array. Vorschau: Datei im Browser öffnen oder hosten.'); });
+  </script>
+</body>
+</html>
